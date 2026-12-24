@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- The browser itself blocks this page from sending anything anywhere. The real app should keep this line. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>Data broker app sketch</title>
+<meta name="claude:search" content="Clickable design sketch of a simple app that helps people tell data brokers to delete their data. Choose a state, choose email or paper, read the letter, send it, then see who answered. Black and white with pixel art. Sends and saves nothing; the companies are made up.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fcfcfc,#0b0b0b);--ink:light-dark(#000,#f3f3f3);--soft:light-dark(#4a4a4a,#b8b8b8);--panel:light-dark(#f0f0f0,#1c1c1c);--line:light-dark(#000,#f3f3f3);--go:#00ef72;--paper:#fff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{font-size:112.5%}html.big{font-size:137.5%}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.5 Geist,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;overflow-x:clip}
+h1{font-size:clamp(1.9rem,6.5vw,2.9rem);line-height:1.06;letter-spacing:-.03em;font-weight:850;margin:0 0 .6rem;text-wrap:balance}
+h1:focus{outline:0}h2{font-size:1.2rem;line-height:1.2;margin:0 0 .4rem}
+p{margin:0 0 1rem;max-width:36rem}a{color:inherit;text-underline-offset:3px}
+button,.button,select,input{font:inherit;color:inherit;min-height:3rem;border:2px solid var(--line);border-radius:0;background:var(--bg)}
+button,.button{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;padding:.55rem 1.1rem;font-weight:700;cursor:pointer;text-decoration:none;text-align:center}
+.main{background:var(--ink);color:var(--bg);min-height:3.6rem;padding-inline:1.8rem;font-size:1.1rem}
+:is(button,.button,select,input,a,summary,h2):focus-visible{outline:4px solid var(--go);outline-offset:3px}
+.note{background:var(--go);color:#000;padding:.45rem 1rem;text-align:center;font-size:.85rem;font-weight:650}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1rem;padding:.7rem 1rem;border-bottom:2px solid var(--line)}
+header strong{margin-right:auto;font-weight:850;letter-spacing:-.01em}
+header button{font-size:.85rem;padding:.3rem .8rem;border-width:1px;font-weight:600}
+[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+main{max-width:44rem;margin:auto;padding:1.6rem 1rem 4rem}main.wide{max-width:none;padding:0}
+[hidden]{display:none!important}
+.hero{background:#000;color:#f3f3f3;display:block}.hero svg{display:block;width:100%;height:auto;max-height:42vh}
+.intro{max-width:44rem;margin:auto;padding:1.6rem 1rem 3rem}.intro p{font-size:1.15rem}
+.row{display:flex;flex-wrap:wrap;gap:.8rem;margin:1.3rem 0}.tabs{gap:0;margin-bottom:0}.row.tabs button{flex:1 1 0;width:auto;padding-inline:.5rem}
+.plain{list-style:none;margin:0;padding:0}.intro .plain{display:flex;flex-wrap:wrap;gap:.3rem 1.4rem;color:var(--soft)}
+.steps{margin-bottom:1.4rem;font-size:.9rem;color:var(--soft)}.steps i{display:block;height:8px;background:var(--panel);margin-top:.35rem}.steps i b{display:block;height:100%;background:var(--go)}
+label{font-weight:700;display:block;margin-bottom:.35rem}label small,.pick small{display:block;font-weight:400;font-size:.95rem;color:var(--soft)}
+select,input[type=text],input[type=email]{width:100%;padding:.5rem .8rem;margin-bottom:1.1rem;font-size:1.1rem}
+.pick{display:grid;grid-template-columns:auto minmax(0,1fr);gap:.1rem .9rem;align-items:center;border:2px solid var(--line);padding:1rem;margin-bottom:.8rem;cursor:pointer;font-size:1.1rem}
+.pick input{width:1.6rem;height:1.6rem;min-height:0;margin:0;accent-color:#000}.pick:has(:checked){background:var(--ink);color:var(--bg)}.pick:has(:checked) small{color:inherit}.pick:has(:checked) input{accent-color:var(--go)}
+.pick:has(:focus-visible){outline:4px solid var(--go);outline-offset:3px}
+.box{background:var(--panel);padding:1.1rem;margin:0 0 1.2rem}.box p:last-child,.box ul{margin-bottom:0}
+details{margin:0 0 1.2rem}summary{cursor:pointer;font-weight:700;min-height:2.75rem;display:flex;align-items:center;text-decoration:underline;text-underline-offset:3px}
+.letter{background:var(--paper);color:#000;border:2px solid var(--line);padding:1.3rem;margin:0 0 1.2rem;font:.95rem/1.6 Georgia,"Times New Roman",serif;white-space:pre-line;overflow-wrap:anywhere}
+.list{list-style:none;margin:0 0 1.2rem;padding:0;border-top:2px solid var(--line)}
+.list li{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1rem;padding:.8rem 0;border-bottom:1px solid var(--line)}
+.list div{flex:1 1 13rem}.list b{display:block}.list span{color:var(--soft)}.list button{flex:0 0 auto}.list em{font-style:normal;font-weight:700;padding:.35rem .8rem;background:var(--go);color:#000}
+.bar{display:flex;height:3rem;border:2px solid var(--line);margin:0 0 .8rem}.bar i{display:block}
+.key{display:grid;grid-template-columns:repeat(auto-fit,minmax(9rem,1fr));gap:.6rem 1rem;margin:0 0 1.6rem;padding:0;list-style:none}.key b{display:block;font-size:2rem;line-height:1;font-weight:850}.key i{display:inline-block;width:.85rem;height:.85rem;border:1px solid var(--line);margin-right:.4rem}
+.deleted{background:#00ef72}.waiting{background:#d4d4d4}.ignored{background:#000}.trouble{background:repeating-linear-gradient(45deg,#000 0 4px,#fff 4px 8px)}
+table{width:100%;border-collapse:collapse;margin-bottom:.8rem}th,td{text-align:left;padding:.4rem .6rem .4rem 0;border-bottom:1px solid var(--soft);vertical-align:top}th{font-weight:600;width:45%}
+.share{white-space:pre-line;font-size:1.05rem;line-height:1.45}
+.fall{animation:fall 3.2s steps(16) infinite}.feed{animation:feed 3.2s steps(16) infinite}
+@keyframes feed{from{transform:translateY(-15px)}to{transform:translateY(15px)}}@keyframes fall{from{transform:translateY(-10px)}to{transform:translateY(4px)}}
+@media(prefers-reduced-motion:reduce){.fall,.feed{animation:none}}
+@media(max-width:480px){.row .main,.row button,.row .button{width:100%}.nav{flex-direction:column-reverse}}
+@media print{body *{visibility:hidden}#letter,#letter *{visibility:visible}#letter{position:absolute;inset:0;border:0;font-size:12pt}}
+</style>
+</head>
+<body>
+<div class="note">Design sketch. It sends nothing and saves nothing. The companies are made up.</div>
+<header>
+  <strong id="brand">F*ck Data Brokers</strong>
+  <button id="clean" aria-pressed="false">Family-friendly name</button>
+  <button id="size" aria-pressed="false">Bigger text</button>
+</header>
+
+<main id="main" class="wide">
+<section id="home">
+  <div class="hero"><svg id="art" viewBox="0 0 120 46" shape-rendering="crispEdges" aria-hidden="true"></svg></div>
+  <div class="intro">
+    <h1 tabindex="-1">Tell data brokers to delete you.</h1>
+    <p>Companies you have never heard of sell your address, your phone number and your habits. This writes the letters that tell them to stop.</p>
+    <div class="row"><a class="button main" href="#state">Start</a><a class="button" href="#answers">See my answers</a></div>
+    <ul class="plain"><li>Free</li><li>No account</li><li>Nothing leaves this device until you send it</li></ul>
+  </div>
+</section>
+
+<section id="state" hidden>
+  <h1 tabindex="-1">Where do you live?</h1>
+  <p>Your state decides which law the letters can use.</p>
+  <label for="where">Your state</label>
+  <select id="where"><option value="">Choose your state</option></select>
+  <div id="advice" class="box" aria-live="polite" hidden></div>
+  <div class="row nav"><button class="back">Back</button><a class="button main" id="stateNext" href="#goal">Next</a></div>
+</section>
+
+<section id="goal" hidden>
+  <h1 tabindex="-1">What do you want to do?</h1>
+  <p>Pick one or both.</p>
+  <label class="pick" for="del"><input type="checkbox" id="del" checked><span>Tell brokers to delete me<small>One letter for each company.</small></span></label>
+  <label class="pick" for="see"><input type="checkbox" id="see"><span>See what they know about me<small>61 companies give you your file for free, in every state.</small></span></label>
+  <p id="goalError" role="alert" hidden><b>Pick at least one to go on.</b></p>
+  <div class="row nav"><button class="back">Back</button><button class="main" id="goalNext">Next</button></div>
+</section>
+
+<section id="how" hidden>
+  <h1 tabindex="-1">How should your letters go out?</h1>
+  <label class="pick" for="both"><input type="radio" name="how" id="both" value="both" checked><span>Email first, then paper<small>Paper only goes to companies that ignore your email. We suggest this one.</small></span></label>
+  <label class="pick" for="email"><input type="radio" name="how" id="email" value="email"><span>Email only<small>Free. You press send on each one.</small></span></label>
+  <label class="pick" for="paper"><input type="radio" name="how" id="paper" value="paper"><span>Paper only<small>Prints ready to fold. One 82-cent stamp each.</small></span></label>
+  <div class="row nav"><button class="back">Back</button><a class="button main" href="#you">Next</a></div>
+</section>
+
+<section id="you" hidden>
+  <h1 tabindex="-1">Who are the letters from?</h1>
+  <label for="name">Your full name</label><input type="text" id="name" value="Pat Example" autocomplete="off">
+  <label for="mail">Your email<small>Use one they may already have. They search by it.</small></label><input type="email" id="mail" value="pat@example.com" autocomplete="off">
+  <div id="addressBox"><label for="address">Your mailing address<small>Only printed on paper letters, so they can write back.</small></label><input type="text" id="address" value="123 Sample Street, Anytown" autocomplete="off"></div>
+  <details><summary>Does writing to them give them my data?</summary><p>They will see your name and email. If they never had you, that is new to them. So we start with the companies most likely to have you. We never send your birthday or your ID.</p></details>
+  <div class="row nav"><button class="back">Back</button><a class="button main" href="#check">Next</a></div>
+</section>
+
+<section id="check" hidden>
+  <h1 tabindex="-1">Read your letter.</h1>
+  <div class="box"><h2>In plain words, it says</h2><ul id="gist"></ul></div>
+  <div class="row tabs" id="which" hidden><button id="showDel" aria-pressed="true">Delete me</button><button id="showSee" aria-pressed="false">Show me my file</button></div>
+  <div class="letter" id="letter"></div>
+  <div class="row nav"><button class="back">Back</button><button id="print">Print this letter</button><a class="button main" href="#send">Looks good</a></div>
+</section>
+
+<section id="send" hidden>
+  <h1 tabindex="-1" id="sendTitle">Send 5 today.</h1>
+  <p id="sendText"></p>
+  <ul class="list" id="sendList"></ul>
+  <p id="sendDone" aria-live="polite"></p>
+  <div class="row nav"><button class="back">Back</button><a class="button main" href="#answers">See my answers</a></div>
+</section>
+
+<section id="answers" hidden>
+  <h1 tabindex="-1">10 companies deleted you.</h1>
+  <p>You wrote to 40. Here is where they stand.</p>
+  <div class="bar" role="img" aria-label="Of 40 letters: 14 finished, 16 waiting, 6 ignored you, 4 need you"><i class="deleted" style="width:35%"></i><i class="waiting" style="width:40%"></i><i class="ignored" style="width:15%"></i><i class="trouble" style="width:10%"></i></div>
+  <ul class="key"><li><b>14</b><i class="deleted"></i>Deleted you or never had you</li><li><b>16</b><i class="waiting"></i>Still have time to answer</li><li><b>6</b><i class="ignored"></i>Ignored you</li><li><b>4</b><i class="trouble"></i>Need you to do something</li></ul>
+  <h2>Do these next</h2>
+  <ul class="list" id="answerList"></ul>
+  <div class="row"><a class="button" href="#home">Home</a><a class="button main" href="#share">Share my results</a></div>
+</section>
+
+<section id="share" hidden>
+  <h1 tabindex="-1">Show people it works.</h1>
+  <div class="box"><p class="share" id="shareText"></p></div>
+  <div class="row"><button class="main" id="copy">Copy this</button></div>
+  <p id="copied" aria-live="polite"></p>
+  <h2>Help the public scoreboard?</h2>
+  <p>It shows everyone which companies answer and which ones hide. It is off unless you turn it on.</p>
+  <label class="pick" for="board"><input type="checkbox" id="board"><span>Add my results<small id="boardState">Off. Nothing is shared.</small></span></label>
+  <div class="box"><h2>This is all it would send, for each company</h2>
+    <table><tr><th>Company</th><td>Made-Up Marketing</td></tr><tr><th>Sent by</th><td>Email</td></tr><tr><th>Week sent</th><td>Week of November 2</td></tr><tr><th>Days to answer</th><td>No answer</td></tr><tr><th>What happened</th><td>Ignored</td></tr></table>
+    <p>Never sent: your name, your email, your address, your letters or their replies. Like any website, the scoreboard would see your internet address while you connect. It would not keep it.</p></div>
+  <div class="row nav"><button class="back">Back</button><a class="button" href="#home">Home</a></div>
+</section>
+</main>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const root = document.documentElement;
+const framed = window.self !== window.top;
+
+/* ---------- What each state can do. Checked December 24, 2026. ---------- */
+// States whose privacy law the original tool already quotes.
+const LAW = 'California,Colorado,Connecticut,Delaware,Indiana,Iowa,Kentucky,Maryland,Minnesota,Montana,Nebraska,New Hampshire,New Jersey,Oregon,Rhode Island,Tennessee,Texas,Utah,Virginia'.split(',');
+// Laws that are passed but start later.
+const SOON = {Alabama: 'May 1, 2027', Louisiana: 'January 1, 2027', Oklahoma: 'January 1, 2027', Vermont: 'January 1, 2028'};
+const STATES = 'Alabama,Alaska,Arizona,Arkansas,California,Colorado,Connecticut,Delaware,Florida,Georgia,Hawaii,Idaho,Illinois,Indiana,Iowa,Kansas,Kentucky,Louisiana,Maine,Maryland,Massachusetts,Michigan,Minnesota,Mississippi,Missouri,Montana,Nebraska,Nevada,New Hampshire,New Jersey,New Mexico,New York,North Carolina,North Dakota,Ohio,Oklahoma,Oregon,Pennsylvania,Rhode Island,South Carolina,South Dakota,Tennessee,Texas,Utah,Vermont,Virginia,Washington,Washington DC,West Virginia,Wisconsin,Wyoming'.split(',');
+const FILE = 'You can also see your file for free at 61 companies, in every state.';
+const started = date => Date.now() >= Date.parse(date + ' 00:00');
+const hasLaw = state => LAW.includes(state) || (SOON[state] && started(SOON[state]));
+
+function advice(state) {
+  if (state === 'California') return ['Do this first. It is the fastest.', 'California has a free tool called DROP. One request goes to every registered broker, and the state can fine them up to $200 a day if they do not delete you. Then come back here for the companies DROP does not cover.', 'https://privacy.ca.gov/drop/', 'Open DROP'];
+  if (hasLaw(state)) return ['The law is on your side.', state + ' has a privacy law. Companies it covers have to delete your data when you ask. ' + FILE];
+  if (SOON[state]) return ['Your law is coming.', state + '’s privacy law starts ' + SOON[state] + '. You can ask now, but companies can still say no. ' + FILE];
+  return ['You can still ask.', state + ' has no general law that makes data brokers delete you, so they can say no. Asking is free. ' + FILE];
+}
+
+/* ---------- Letters. Draft wording: no lawyer has read it. ---------- */
+let kind = 'del';
+function letter() {
+  const state = $('where').value, name = $('name').value.trim() || 'Your name', mail = $('mail').value.trim();
+  const address = kind === 'see' || how() !== 'email' ? $('address').value.trim() : '';
+  const from = [name, address, mail].filter(Boolean).join('\n');
+  if (kind === 'see') return from + '\n\nTo: Sample Reporting Company\n\nPlease send me my file.\n\nUnder the Fair Credit Reporting Act, 15 U.S.C. 1681g, please send me all the information in my file, where you got it, and who has asked for it.\n\nPlease tell me what you need to confirm who I am. I will not send a photo of my ID unless the law requires it.\n\nThank you,\n' + name;
+  const ground = hasLaw(state) ? 'Under the privacy law of ' + state + ',' : 'Under your own privacy policy,';
+  return from + '\n\nTo: Made-Up Marketing\n\nPlease delete my personal information.\n\n' + ground + ' I ask you to delete the personal information you hold about me, and to stop selling or sharing it.\n\nPlease write back to tell me what you did. If you hold nothing about me, please say so. If you refuse any part of this, please tell me why.\n\nYou can find me by the name and email above. I will not send a photo of my ID.\n\nThank you,\n' + name;
+}
+const GIST = {del: ['Delete what you have on me.', 'Stop selling it.', 'Write back and tell me what you did.'], see: ['Send me everything in my file.', 'Tell me where you got it.', 'Tell me who has looked at it.', 'This one goes on paper. They answer by mail, to your home.']};
+function showLetter() {
+  $('which').hidden = !($('del').checked && $('see').checked);
+  if (!$('see').checked) kind = 'del'; else if (!$('del').checked) kind = 'see';
+  $('letter').textContent = letter();
+  $('gist').replaceChildren(...GIST[kind].map(text => Object.assign(document.createElement('li'), {textContent: text})));
+  $('showDel').setAttribute('aria-pressed', kind === 'del'); $('showSee').setAttribute('aria-pressed', kind === 'see');
+}
+const how = () => document.querySelector('[name=how]:checked').value;
+
+/* ---------- Lists ---------- */
+function item(company, text, action, done) {
+  const li = document.createElement('li'), box = document.createElement('div'), button = document.createElement('button');
+  box.append(Object.assign(document.createElement('b'), {textContent: company}), Object.assign(document.createElement('span'), {textContent: text}));
+  button.textContent = action; button.setAttribute('aria-label', action + ': ' + company);
+  button.onclick = () => { const mark = Object.assign(document.createElement('em'), {textContent: done, tabIndex: -1}); button.replaceWith(mark); mark.focus(); count(); };
+  li.append(box, button); return li;
+}
+const TODAY = ['Pretend People Search', 'Made-Up Marketing', 'Example Lookup Co.', 'Not A Real Broker LLC', 'Sample Data Partners'];
+function showSend() {
+  const paper = how() === 'paper';
+  $('sendTitle').textContent = paper ? 'Mail 5 today.' : 'Send 5 today.';
+  $('sendText').textContent = paper ? 'Each one prints as a letter with the address in the right place for a window envelope. Five stamps cost $4.10.' : 'Each button opens your own email with the letter already written. You press send.';
+  $('sendList').replaceChildren(...TODAY.map(name => item(name, paper ? 'Letter ready to print' : 'Email ready to send', paper ? 'Mark as mailed' : 'Open email', paper ? 'Mailed' : 'Sent')));
+  count();
+}
+function count() {
+  const left = $('sendList').querySelectorAll('button').length;
+  $('sendDone').textContent = left ? left + ' left today.' : 'That is all for today. We line up the next 5 for tomorrow.';
+}
+$('answerList').replaceChildren(
+  item('Not A Real Broker LLC', 'Wants a photo of your ID. Do not send it.', 'Say no to ID', 'Reply ready'),
+  item('Made-Up Marketing', 'Ignored you for 46 days.', 'Print a paper letter', 'Letter ready'),
+  item('Example Lookup Co.', 'Their email address does not work.', 'Print a paper letter', 'Letter ready'),
+  item('Sample Data Partners', 'Said no without a reason.', 'Report them', 'Complaint ready'));
+
+/* ---------- Share ---------- */
+const squares = [['🟩', 14], ['🟨', 16], ['⬛', 6], ['🟥', 4]].map(([mark, n]) => mark.repeat(n)).join('');
+const grid = [...squares].map((mark, i) => mark + (i % 10 === 9 ? '\n' : '')).join('');
+$('shareText').textContent = 'I told 40 data brokers to delete me.\n\n' + grid + '\n🟩 deleted me or never had me\n🟨 still has time\n⬛ ignored me\n🟥 made it hard\n\nIt is free: github.com/gary23w/f-ck_data_brokers';
+$('copy').onclick = async () => {
+  try { await navigator.clipboard.writeText($('shareText').textContent); $('copied').textContent = 'Copied. Paste it anywhere.'; }
+  catch { getSelection().selectAllChildren($('shareText')); $('copied').textContent = 'Your browser blocked copying. The text is selected, so you can copy it yourself.'; }
+};
+$('board').onchange = event => { $('boardState').textContent = event.target.checked ? 'On. You can turn this off and erase it any time.' : 'Off. Nothing is shared.'; };
+
+/* ---------- Moving between screens ---------- */
+const STEPS = ['state', 'goal', 'how', 'you', 'check', 'send'];
+const SCREENS = ['home', ...STEPS, 'answers', 'share'];
+STEPS.forEach((id, i) => { const bar = document.createElement('div'); bar.className = 'steps'; bar.innerHTML = 'Step ' + (i + 1) + ' of ' + STEPS.length + '<i><b style="width:' + (i + 1) / STEPS.length * 100 + '%"></b></i>'; $(id).prepend(bar); });
+function show(moved) {
+  const id = SCREENS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'home';
+  for (const name of SCREENS) $(name).hidden = name !== id;
+  $('main').className = id === 'home' ? 'wide' : '';
+  if (id === 'you') $('addressBox').hidden = how() === 'email' && !$('see').checked;
+  if (id === 'check') showLetter();
+  if (id === 'send') showSend();
+  if (moved) { scrollTo(0, 0); $(id).querySelector('h1').focus({preventScroll: true}); }
+}
+addEventListener('hashchange', () => show(true));
+const BACK = {state: 'home', goal: 'state', how: 'goal', you: 'how', check: 'you', send: 'check', share: 'answers'};
+document.querySelectorAll('.back').forEach(button => { button.onclick = () => { location.hash = BACK[button.closest('section').id]; }; });
+$('goalNext').onclick = () => { const ok = $('del').checked || $('see').checked; $('goalError').hidden = ok; if (ok) location.hash = 'how'; };
+$('showDel').onclick = () => { kind = 'del'; showLetter(); };
+$('showSee').onclick = () => { kind = 'see'; showLetter(); };
+$('print').hidden = framed; $('print').onclick = () => print();
+
+$('where').append(...STATES.map(state => new Option(state, state)));
+$('where').onchange = event => {
+  const box = $('advice'), state = event.target.value; box.hidden = !state; if (!state) return;
+  const [title, text, link, label] = advice(state);
+  box.replaceChildren(Object.assign(document.createElement('h2'), {textContent: title}), Object.assign(document.createElement('p'), {textContent: text}));
+  if (link) box.append(Object.assign(document.createElement('a'), {className: 'button', href: link, textContent: label, target: framed ? '' : '_blank', rel: 'noopener noreferrer'}));
+};
+$('stateNext').onclick = event => { if ($('where').value) return; event.preventDefault(); $('where').focus(); $('advice').hidden = false; $('advice').replaceChildren(Object.assign(document.createElement('p'), {textContent: 'Choose your state to go on.'})); };
+
+const toggle = (id, act) => { $(id).onclick = () => { const on = $(id).getAttribute('aria-pressed') !== 'true'; $(id).setAttribute('aria-pressed', on); act(on); }; };
+toggle('size', on => { root.classList.toggle('big', on); });
+toggle('clean', on => { $('brand').textContent = on ? 'Off the List' : 'F*ck Data Brokers'; });
+
+/* ---------- Pixel art: a shredder eating your file. One letter is one pixel. ---------- */
+const INK = {w: '#f3f3f3', l: '#a3a3a3', m: '#5c5c5c', d: '#2e2e2e', k: '#000', g: '#00ef72'};
+const SHREDDER = ['..wwwwwwwwwwwwwwwwwwwwwwwwwwww..', '.wwwwwwwwwwwwwwwwwwwwwwwwwwwwww.', '.wwwkkkkkkkkkkkkkkkkkkkkkkkkwww.', '.wwwwwwwwwwwwwwwwwwwwwwwwwwwwww.', '.llllllllllllllllllllllllllllll.', '.wwwwwwwwwwwwwwwwwwwwwwwwwwwwww.', '.wwwwwwwkkkwwwwwwwwwwkkkwwwwwww.', '.wwwwwwwkkkwwwwwwwwwwkkkwwwwwww.', '.wwwwwwwkkkwwwwwwwwwwkkkwwwwwww.', '.wwwwwwwwwwwwwwwwwwwwwwwwwwwwww.', '.wwwwwwwwwwkwwwwwwwwkwwwwwwwwww.', '.wwwwwwwwwwwkkkkkkkkwwwwwwwwwww.', '.wwwwwwwwwwwwwwwwwwwwwwwwwwwwww.', '.lllllllllllllllllllllllllllggl.', '..wwwwwwwwwwwwwwwwwwwwwwwwwwww..', '...k.w.k.w.k.w.k.w.k.w.k.w.k....'];
+const PAGE = ['wwwwwwwwwwwwwwwwwwww', 'wwwwwwwwwwwwwwwwwwww', 'wwllllllllwwwwwwwwww', 'wwlllmmlllwmmmmmmmww', 'wwllmmmmllwwwwwwwwww', 'wwlllmmlllwmmmmmwwww', 'wwllmmmmllwwwwwwwwww', 'wwlmmmmmmlwmmmmmmmww', 'wwwwwwwwwwwwwwwwwwww', 'wwmmmmmmmmmmmmmmwwww', 'wwwwwwwwwwwwwwwwwwww', 'wwmmmmmmmmmmmwwwwwww', 'wwwwwwwwwwwwwwwwwwww', 'wwmmmmmmmmmmmmmmmwww', 'wwwwwwwwwwwwwwwwwwww', 'wwwwwwwwwwwwwwwwwwww'];
+const MAIL = ['wwwwwwwwwwww', 'wmwwwwwwwwmw', 'wwmwwwwwwmww', 'wwwmwwwwmwww', 'wwwwmggmwwww', 'wwwwwggwwwww', 'wwwwwwwwwwww'];
+const draw = (rows, x, y) => rows.map((row, j) => [...row].map((c, i) => INK[c] ? '<rect x="' + (x + i) + '" y="' + (y + j) + '" width="1.02" height="1.02" fill="' + INK[c] + '"/>' : '').join('')).join('');
+const strips = [47, 49, 51, 54, 56, 58, 61, 63, 65, 68, 70, 72].map((x, i) => '<rect x="' + x + '" y="' + (32 + i * 7 % 5) + '" width="1" height="' + (6 + i * 5 % 6) + '" fill="' + (i % 4 ? INK.w : INK.l) + '"/>').join('');
+const pile = Array.from({length: 46}, (_, i) => '<rect x="' + (38 + i * 17 % 44) + '" y="' + (45 - (i % 3) - (Math.abs((i * 17 % 44) - 22) < 12 ? i % 2 : 0)) + '" width="' + (2 + i % 3) + '" height="1" fill="' + [INK.w, INK.l, INK.m][i % 3] + '"/>').join('');
+$('art').innerHTML = '<defs><clipPath id="above"><rect x="0" y="0" width="120" height="17"/></clipPath><clipPath id="below"><rect x="0" y="30" width="120" height="16"/></clipPath></defs>'
+  + draw(MAIL, 6, 9) + draw(MAIL, 21, 21) + draw(MAIL, 3, 33) + draw(MAIL, 101, 7) + draw(MAIL, 87, 20) + draw(MAIL, 104, 32)
+  + '<g clip-path="url(#below)"><g class="fall">' + strips + '</g></g>' + pile + draw(SHREDDER, 44, 15)
+  + '<g clip-path="url(#above)"><g class="feed">' + draw(PAGE, 50, 2) + '</g></g>';
+
+show(false);
+}
+</script>
+</body>
+</html>
